@@ -75,8 +75,8 @@ The brief forbids passwords in the repository, so you choose them in `.env` befo
 ## Tests
 
 ```bash
-cd api && npm install && npm test   # 60 tests: API, permissions, audit log, campaign rules
-cd web && npm install && npm test   # 7 tests: decision form, chart, formatting
+cd api && npm install && npm test   # 62 tests: API, permissions, audit log, campaign rules
+cd web && npm install && npm test   # 9 tests: decision form, report panel, chart, formatting
 ```
 
 `npm run lint` and `npm run build` work in both folders.
