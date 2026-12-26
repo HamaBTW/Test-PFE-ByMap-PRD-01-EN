@@ -89,7 +89,15 @@
   </section>
 
   <section class="queue-detail" aria-label="Selected report">
-    <p class="notice success" role="status" [hidden]="!confirmation()">{{ confirmation() }}</p>
+    <p
+      #confirmationBox
+      tabindex="-1"
+      class="notice success"
+      role="status"
+      [hidden]="!confirmation()"
+    >
+      {{ confirmation() }}
+    </p>
     @if (report(); as id) {
       <button type="button" class="button small back" (click)="openReport(null)">
         Back to the list

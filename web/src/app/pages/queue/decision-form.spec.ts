@@ -53,6 +53,15 @@ describe('DecisionForm', () => {
     expect((await setup(false)).button('Suspend author')).toBeUndefined();
   });
 
+  it('asks for a decision first', async () => {
+    const { fixture, element, button, http } = await setup(false);
+    button('Confirm')!.click();
+    await fixture.whenStable();
+
+    expect(element.textContent).toContain('Choose a decision first');
+    http.expectNone('/api/reports/r1/decision');
+  });
+
   it('asks for a reason before sending anything', async () => {
     const { fixture, element, button, http } = await setup(false);
     button('Remove post')!.click();

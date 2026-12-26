@@ -66,7 +66,7 @@ export class DecisionForm {
   protected readonly confirmLabel = computed(() => {
     const option = this.options().find((o) => o.action === this.action());
     const reports = plural(this.report().openReportsOnPost, 'report');
-    return option ? `${option.label} and close ${reports}` : 'Choose a decision';
+    return option ? `${option.label} and close ${reports}` : 'Confirm';
   });
 
   protected choose(action: DecisionAction) {
@@ -79,7 +79,11 @@ export class DecisionForm {
   protected submit() {
     const action = this.action();
     const reason = this.reason().trim();
-    if (!action || this.pending()) return;
+    if (this.pending()) return;
+    if (!action) {
+      this.error.set('Choose a decision first.');
+      return;
+    }
     if (!reason) {
       this.error.set('Write the reason for your decision.');
       this.reasonField().nativeElement.focus();

@@ -12,7 +12,7 @@
       >
     </div>
 
-    <h2>{{ report.post.placeName }}</h2>
+    <h2 #heading tabindex="-1">{{ report.post.placeName }}</h2>
     <p class="muted">
       {{ report.post.zone }}, {{ report.post.city }} · posted
       {{ report.post.createdAt | date: 'd MMM y' }}

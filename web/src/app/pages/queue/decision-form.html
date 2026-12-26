@@ -32,7 +32,7 @@
   ></textarea>
   <p id="decision-error" class="field-error" role="alert">{{ error() }}</p>
 
-  <button class="button primary" [disabled]="!action() || pending()">
+  <button class="button primary" [disabled]="pending()">
     {{ pending() ? 'Saving…' : confirmLabel() }}
   </button>
 </form>

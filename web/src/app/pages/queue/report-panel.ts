@@ -1,6 +1,16 @@
 import { DatePipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
-import { Component, input, linkedSignal, output } from '@angular/core';
+import {
+  Component,
+  type ElementRef,
+  afterRenderEffect,
+  computed,
+  input,
+  linkedSignal,
+  output,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import type { DecisionResult, ReportDetail } from '../../core/api.types';
 import { keepPrevious } from '../../core/http';
 import { ACTION_LABELS, REASON_LABELS, STATUS_LABELS, plural } from '../../core/labels';
@@ -21,6 +31,8 @@ export class ReportPanel {
 
   protected readonly resource = httpResource<ReportDetail>(() => `/api/reports/${this.reportId()}`);
   protected readonly detail = keepPrevious(this.resource);
+  private readonly shownId = computed(() => this.detail()?.id);
+  private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
 
   /** Shown after a refused decision, until another report is opened. */
   protected readonly warning = linkedSignal({ source: this.reportId, computation: () => '' });
@@ -29,6 +41,13 @@ export class ReportPanel {
   protected readonly reasonLabels = REASON_LABELS;
   protected readonly statusLabels = STATUS_LABELS;
   protected readonly plural = plural;
+
+  constructor() {
+    // Keyboard and screen reader users go straight to the report they opened.
+    afterRenderEffect(() => {
+      if (this.shownId()) untracked(this.heading)?.nativeElement.focus();
+    });
+  }
 
   protected refresh(message: string) {
     this.warning.set(`${message} Your decision was not saved.`);

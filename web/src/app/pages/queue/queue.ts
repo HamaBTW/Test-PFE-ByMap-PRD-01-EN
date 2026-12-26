@@ -1,6 +1,17 @@
 import { DatePipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  type ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import type { City, DecisionResult, Page, ReportSummary } from '../../core/api.types';
 import { keepPrevious } from '../../core/http';
@@ -19,6 +30,8 @@ const PAGE_SIZE = 15;
 })
 export class Queue {
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  private readonly confirmationBox = viewChild.required<ElementRef<HTMLElement>>('confirmationBox');
 
   // Filled from the query parameters by the router.
   readonly status = input<string>();
@@ -82,6 +95,10 @@ export class Queue {
     this.updateUrl({ report: null });
     this.confirmation.set(`${ACTION_LABELS[action]}. ${plural(closedReports, 'report')} closed.`);
     this.reports.reload();
+    // The form that had the focus is gone.
+    afterNextRender(() => this.confirmationBox().nativeElement.focus(), {
+      injector: this.injector,
+    });
   }
 
   private updateUrl(queryParams: Record<string, string | number | null>) {
