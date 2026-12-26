@@ -47,7 +47,15 @@ describe('report list', () => {
     expect(await count(`status=open&reason=scam&cityId=${sfax.cityId}`)).toBe(1);
   });
 
-  it.each(['status=unknown', 'reason=unknown', 'cityId=abc', 'page=0', 'limit=1000'])(
+  it.each([
+    'status=unknown',
+    'reason=unknown',
+    'cityId=abc',
+    'page=0',
+    'limit=1000',
+    'city=Sfax',
+    'status[$ne]=open',
+  ])(
     'refuses the invalid filter %s',
     async (query) => {
       expect((await get(`/api/reports?${query}`)).status).toBe(400);

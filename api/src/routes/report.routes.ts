@@ -6,7 +6,7 @@ import { DECISION_ACTIONS, REPORT_REASONS, REPORT_STATUSES } from '../models/rep
 import { decide } from '../services/decision.service.js';
 import { getReport, listReports } from '../services/report.service.js';
 
-const listQuery = z.object({
+const listQuery = z.strictObject({
   status: z.enum(REPORT_STATUSES).optional(),
   reason: z.enum(REPORT_REASONS).optional(),
   cityId: objectId.optional(),

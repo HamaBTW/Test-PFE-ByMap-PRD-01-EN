@@ -8,7 +8,7 @@ const DEFAULT_DAYS = 30;
 const MAX_DAYS = 366;
 
 const statsQuery = z
-  .object({
+  .strictObject({
     from: z.iso.date().optional(),
     to: z.iso.date().optional(),
     cityId: objectId.optional(),
