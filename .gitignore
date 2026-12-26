@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+.angular/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.vscode/
+.idea/
+.claude/settings.local.json
+
+# ByMap's document, not ours to publish: CONTEXT.md holds the requirements.
+Test-PFE-ByMap-PRD-01-EN.pdf
