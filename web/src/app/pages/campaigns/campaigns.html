@@ -1,0 +1,131 @@
+<div class="page-head">
+  <div>
+    <h1>Campaigns</h1>
+    <p class="muted">Simulation: a send plan is computed, but no notification is sent.</p>
+  </div>
+</div>
+
+<div class="columns">
+  <div>
+    <form class="card" (ngSubmit)="submit()">
+      <h2>New campaign</h2>
+      <label for="title">Title</label>
+      <input id="title" name="title" maxlength="100" [(ngModel)]="title" />
+
+      <label for="message">Message</label>
+      <textarea
+        id="message"
+        name="message"
+        rows="3"
+        maxlength="500"
+        [(ngModel)]="message"
+      ></textarea>
+
+      <label for="target">Audience</label>
+      <select id="target" name="target" [(ngModel)]="target">
+        <option value="" disabled>Choose a city or zone</option>
+        @if (cities.hasValue()) {
+          @for (city of cities.value().items; track city.id) {
+            <optgroup [label]="city.name">
+              <option [value]="'city:' + city.id">All of {{ city.name }}</option>
+              @for (zone of city.zones; track zone.id) {
+                <option [value]="'zone:' + zone.id">{{ zone.name }}</option>
+              }
+            </optgroup>
+          }
+        }
+      </select>
+
+      <label for="scheduledAt">Send at (Tunis time)</label>
+      <input
+        id="scheduledAt"
+        name="scheduledAt"
+        type="datetime-local"
+        aria-describedby="rules"
+        [(ngModel)]="scheduledAt"
+      />
+      <p id="rules" class="muted">
+        Between 22:00 and 08:00, sending waits until 08:00. A user gets at most 2 notifications in
+        24 hours.
+      </p>
+      <p class="field-error" role="alert">{{ error() }}</p>
+      <button class="button primary" [disabled]="pending()">
+        {{ pending() ? 'Computing…' : 'Create the send plan' }}
+      </button>
+    </form>
+
+    @if (campaigns.error(); as error) {
+      <app-load-error [error]="error" (retry)="campaigns.reload()" />
+    } @else if (campaigns.hasValue() && campaigns.value().items.length) {
+      <section class="card">
+        <h2>Past campaigns</h2>
+        <ul class="report-list">
+          @for (item of campaigns.value().items; track item.id) {
+            <li>
+              <button
+                type="button"
+                class="report-row"
+                [class.selected]="item.id === campaign()"
+                [attr.aria-current]="item.id === campaign() ? 'true' : null"
+                (click)="open(item.id)"
+              >
+                <strong>{{ item.title }}</strong>
+                <span class="muted"
+                  >{{ item.target.name }}, {{ item.scheduledAt | date: 'd MMM y, HH:mm' }}</span
+                >
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+
+  <section aria-label="Send plan">
+    @if (detailResource.error(); as error) {
+      <app-load-error [error]="error" (retry)="detailResource.reload()" />
+    } @else if (detail(); as plan) {
+      <div class="card">
+        <h2>{{ plan.title }}</h2>
+        <p>{{ plan.message }}</p>
+        <p class="muted">
+          {{ plan.target.name }}, scheduled for {{ plan.scheduledAt | date: 'd MMM y, HH:mm' }}
+        </p>
+        <p role="status">
+          <strong>{{ plural(plan.summary.audience, 'user') }}</strong>: {{ plan.summary.onTime }} as
+          scheduled, {{ plan.summary.delayed }} delayed, {{ plan.summary.skipped }} skipped
+        </p>
+        @if (plan.plan.length) {
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">User</th>
+                  <th scope="col">Send at</th>
+                  <th scope="col">Result</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (line of plan.plan; track line.userId) {
+                  <tr>
+                    <td>{{ line.displayName }}</td>
+                    <td class="nowrap">
+                      {{ line.sendAt ? (line.sendAt | date: 'd MMM y, HH:mm') : '–' }}
+                    </td>
+                    <td>{{ planLabels[line.status] }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    } @else if (campaign()) {
+      <p class="muted" role="status">Loading the plan…</p>
+    } @else {
+      <div class="card empty">
+        <p class="muted">Create a campaign, or choose a past one, to see its send plan.</p>
+      </div>
+    }
+  </section>
+</div>

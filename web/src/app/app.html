@@ -1,0 +1,26 @@
+@if (auth.user(); as user) {
+  <header class="topbar">
+    <span class="brand">ByMap <span>moderation</span></span>
+    <nav aria-label="Main">
+      <a routerLink="/queue" routerLinkActive="active" ariaCurrentWhenActive="page">Reports</a>
+      <a routerLink="/stats" routerLinkActive="active" ariaCurrentWhenActive="page">Statistics</a>
+      @if (auth.isAdmin()) {
+        <a routerLink="/campaigns" routerLinkActive="active" ariaCurrentWhenActive="page"
+          >Campaigns</a
+        >
+        <a routerLink="/audit-log" routerLinkActive="active" ariaCurrentWhenActive="page"
+          >Audit log</a
+        >
+      }
+    </nav>
+    <div class="account">
+      <span
+        >{{ user.email }} <span class="muted">({{ roleLabels[user.role] }})</span></span
+      >
+      <button type="button" class="button small" (click)="auth.signOut()">Sign out</button>
+    </div>
+  </header>
+}
+<main>
+  <router-outlet />
+</main>

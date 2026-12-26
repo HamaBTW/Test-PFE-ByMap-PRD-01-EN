@@ -1,0 +1,38 @@
+<form class="decision" (ngSubmit)="submit()">
+  <h3 id="decision-title">Your decision</h3>
+  <div class="choices" role="group" aria-labelledby="decision-title">
+    @for (option of options(); track option.action) {
+      <button
+        type="button"
+        class="choice"
+        [class.danger]="option.action === 'suspend_author'"
+        [attr.aria-pressed]="option.action === action()"
+        [disabled]="!!option.unavailable"
+        (click)="choose(option.action)"
+      >
+        {{ option.label }}
+        @if (option.unavailable) {
+          <small>{{ option.unavailable }}</small>
+        }
+      </button>
+    }
+  </div>
+
+  <label for="reason">Reason (required)</label>
+  <textarea
+    #reasonField
+    id="reason"
+    name="reason"
+    rows="3"
+    maxlength="1000"
+    placeholder="Kept in the audit log"
+    [attr.aria-invalid]="!!error()"
+    aria-describedby="decision-error"
+    [(ngModel)]="reason"
+  ></textarea>
+  <p id="decision-error" class="field-error" role="alert">{{ error() }}</p>
+
+  <button class="button primary" [disabled]="!action() || pending()">
+    {{ pending() ? 'Saving…' : confirmLabel() }}
+  </button>
+</form>

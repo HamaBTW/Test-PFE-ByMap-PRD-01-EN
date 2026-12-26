@@ -1,0 +1,75 @@
+@if (warning()) {
+  <p class="notice error" role="alert">{{ warning() }}</p>
+}
+@if (resource.error(); as error) {
+  <app-load-error [error]="error" (retry)="resource.reload()" />
+} @else if (detail(); as report) {
+  <article class="card" [class.refreshing]="report.id !== reportId()">
+    <div class="row-top">
+      <span class="tag" [class]="'reason-' + report.reason">{{ reasonLabels[report.reason] }}</span>
+      <span class="muted"
+        >Reported by {{ report.reporter }}, {{ report.createdAt | date: 'd MMM y, HH:mm' }}</span
+      >
+    </div>
+
+    <h2>{{ report.post.placeName }}</h2>
+    <p class="muted">
+      {{ report.post.zone }}, {{ report.post.city }} · posted
+      {{ report.post.createdAt | date: 'd MMM y' }}
+      @if (report.post.status === 'removed') {
+        · <strong>post removed</strong>
+      }
+    </p>
+    <blockquote>{{ report.post.content }}</blockquote>
+
+    @if (report.author; as author) {
+      <p>
+        By <strong>{{ author.displayName }}</strong>
+        <span class="muted">
+          · {{ author.warningCount ? plural(author.warningCount, 'warning') : 'no warnings' }}
+          @if (author.status === 'suspended') {
+            · <strong>account suspended</strong>
+          }
+        </span>
+      </p>
+    }
+
+    @if (report.otherReports.length) {
+      <h3>Other reports on this post</h3>
+      <ul class="plain">
+        @for (other of report.otherReports; track other.id) {
+          <li>
+            {{ reasonLabels[other.reason] }}
+            <span class="muted"
+              >· {{ other.createdAt | date: 'd MMM, HH:mm' }} ·
+              {{ statusLabels[other.status] }}</span
+            >
+          </li>
+        }
+      </ul>
+    }
+
+    @if (report.decision; as decision) {
+      <div class="decision-done">
+        <h3>Decision</h3>
+        <p>
+          <strong>{{ actionLabels[decision.action] }}</strong>&ngsp;<span class="muted"
+            >by {{ decision.by }}, {{ report.closedAt | date: 'd MMM y, HH:mm' }}</span
+          >
+        </p>
+        <p>{{ decision.reason }}</p>
+      </div>
+    } @else if (report.id === reportId()) {
+      <!-- A new form for each report: a reason is never carried over to another one. -->
+      @for (id of [report.id]; track id) {
+        <app-decision-form
+          [report]="report"
+          (decided)="decided.emit($event)"
+          (outdated)="refresh($event)"
+        />
+      }
+    }
+  </article>
+} @else {
+  <p class="muted" role="status">Loading the report…</p>
+}

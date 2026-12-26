@@ -1,0 +1,108 @@
+<div class="page-head">
+  <h1>Reports</h1>
+  <div class="filters">
+    <label>
+      Status
+      <select [value]="currentStatus()" (change)="setFilter('status', $event)">
+        @for (option of statuses; track option[0]) {
+          <option [value]="option[0]" [selected]="option[0] === currentStatus()">
+            {{ option[1] }}
+          </option>
+        }
+        <option value="all" [selected]="currentStatus() === 'all'">All</option>
+      </select>
+    </label>
+    <label>
+      Reason
+      <select (change)="setFilter('reason', $event)">
+        <option value="">All</option>
+        @for (option of reasons; track option[0]) {
+          <option [value]="option[0]" [selected]="option[0] === reason()">{{ option[1] }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      City
+      <select (change)="setFilter('cityId', $event)">
+        <option value="">All</option>
+        @if (cities.hasValue()) {
+          @for (city of cities.value().items; track city.id) {
+            <option [value]="city.id" [selected]="city.id === cityId()">{{ city.name }}</option>
+          }
+        }
+      </select>
+    </label>
+  </div>
+</div>
+
+<div class="queue" [class.has-selection]="report()">
+  <section class="queue-list" aria-label="Report list">
+    @if (reports.error(); as error) {
+      <app-load-error [error]="error" (retry)="reports.reload()" />
+    } @else if (list(); as data) {
+      <p class="muted list-count" aria-live="polite">
+        {{ plural(data.total, 'report') }}, oldest first
+      </p>
+      @if (data.items.length) {
+        <ul class="report-list" [class.refreshing]="reports.isLoading()">
+          @for (item of data.items; track item.id) {
+            <li>
+              <button
+                type="button"
+                class="report-row"
+                [class.selected]="item.id === report()"
+                [attr.aria-current]="item.id === report() ? 'true' : null"
+                (click)="openReport(item.id)"
+              >
+                <span class="row-top">
+                  <span class="tag" [class]="'reason-' + item.reason">{{
+                    reasonLabels[item.reason]
+                  }}</span>
+                  @if (currentStatus() === 'all') {
+                    <span class="muted">{{ statusLabels[item.status] }}</span>
+                  }
+                  <time class="muted" [attr.datetime]="item.createdAt">{{
+                    item.createdAt | date: 'd MMM, HH:mm'
+                  }}</time>
+                </span>
+                <span class="row-content">{{ item.post?.content }}</span>
+                <span class="muted">{{ item.post?.placeName }}, {{ item.city }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+        <app-pager
+          [page]="data.page"
+          [limit]="data.limit"
+          [total]="data.total"
+          (pageChange)="goToPage($event)"
+        />
+      } @else {
+        <div class="card empty">
+          <p><strong>No reports here.</strong></p>
+          <p class="muted">Nothing matches these filters.</p>
+        </div>
+      }
+    } @else {
+      <p class="muted" role="status">Loading reports…</p>
+    }
+  </section>
+
+  <section class="queue-detail" aria-label="Selected report">
+    <p class="notice success" role="status" [hidden]="!confirmation()">{{ confirmation() }}</p>
+    @if (report(); as id) {
+      <button type="button" class="button small back" (click)="openReport(null)">
+        Back to the list
+      </button>
+      <app-report-panel
+        [reportId]="id"
+        (decided)="onDecided($event)"
+        (outdated)="reports.reload()"
+      />
+    } @else {
+      <div class="card empty">
+        <p class="muted">Choose a report to see the post and decide.</p>
+      </div>
+    }
+  </section>
+</div>

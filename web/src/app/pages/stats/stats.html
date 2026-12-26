@@ -1,0 +1,88 @@
+<div class="page-head">
+  <h1>Statistics</h1>
+  <div class="filters">
+    <label>
+      Period
+      <select (change)="setDays($event)">
+        @for (period of periods; track period) {
+          <option [value]="period" [selected]="period === days()">Last {{ period }} days</option>
+        }
+      </select>
+    </label>
+    <label>
+      City
+      <select (change)="setCity($event)">
+        <option value="">All cities</option>
+        @if (cities.hasValue()) {
+          @for (city of cities.value().items; track city.id) {
+            <option [value]="city.id" [selected]="city.id === cityId()">{{ city.name }}</option>
+          }
+        }
+      </select>
+    </label>
+  </div>
+</div>
+
+@if (resource.error(); as error) {
+  <app-load-error [error]="error" (retry)="resource.reload()" />
+} @else if (stats(); as data) {
+  <div [class.refreshing]="resource.isLoading()">
+    <dl class="tiles">
+      <div class="card">
+        <dt>Received</dt>
+        <dd>{{ data.totals.received }}</dd>
+      </div>
+      <div class="card">
+        <dt>Handled</dt>
+        <dd>{{ data.totals.handled }}</dd>
+      </div>
+      <div class="card">
+        <dt>Average handling time</dt>
+        <dd>{{ averageTime() }}</dd>
+      </div>
+      <div class="card">
+        <dt>Open now</dt>
+        <dd>{{ data.totals.openNow }}</dd>
+      </div>
+    </dl>
+
+    <section class="card">
+      <h2>Reports per day</h2>
+      <app-daily-chart [days]="data.days" />
+    </section>
+
+    <section class="card">
+      <h2>Reports per city</h2>
+      <p class="muted">All cities, over the chosen period.</p>
+      <table class="city-table">
+        <thead>
+          <tr>
+            <th scope="col">City</th>
+            <th scope="col">Received</th>
+            <th scope="col">Handled</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (city of data.cities; track city.id) {
+            <tr>
+              <th scope="row">{{ city.name }}</th>
+              <td>
+                <span
+                  class="bar received"
+                  [style.width.%]="(city.received / cityMax()) * 80"
+                ></span>
+                {{ city.received }}
+              </td>
+              <td>
+                <span class="bar handled" [style.width.%]="(city.handled / cityMax()) * 80"></span>
+                {{ city.handled }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  </div>
+} @else {
+  <p class="muted" role="status">Loading the statistics…</p>
+}

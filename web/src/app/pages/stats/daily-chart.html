@@ -1,0 +1,79 @@
+<p class="legend">
+  <span><i class="swatch received"></i>Received</span>
+  <span><i class="swatch handled"></i>Handled</span>
+</p>
+
+<div class="chart">
+  <svg
+    [attr.viewBox]="viewBox"
+    role="img"
+    aria-label="Reports received and handled per day. The same figures are in the table below."
+  >
+    @for (line of grid(); track line.y) {
+      <line
+        class="grid"
+        [attr.x1]="size.left"
+        [attr.x2]="size.width"
+        [attr.y1]="line.y"
+        [attr.y2]="line.y"
+      />
+      <text [attr.x]="size.left - 8" [attr.y]="line.y + 4" text-anchor="end">{{ line.value }}</text>
+    }
+    @for (slot of slots(); track slot.date; let i = $index) {
+      @if (hovered() === i) {
+        <rect
+          class="hover"
+          [attr.x]="slot.x"
+          [attr.y]="size.top"
+          [attr.width]="slot.width"
+          [attr.height]="size.plotHeight"
+        />
+      }
+      <path class="received" [attr.d]="slot.received.path" />
+      <path class="handled" [attr.d]="slot.handled.path" />
+      @if (slot.label) {
+        <text [attr.x]="slot.middle" [attr.y]="size.height - 6" text-anchor="middle">
+          {{ slot.date | date: 'd MMM' }}
+        </text>
+      }
+      <rect
+        class="target"
+        [attr.x]="slot.x"
+        y="0"
+        [attr.width]="slot.width"
+        [attr.height]="size.height"
+        (pointerenter)="hovered.set(i)"
+        (pointerleave)="hovered.set(null)"
+      />
+    }
+  </svg>
+  @if (tooltip(); as day) {
+    <div class="tooltip" [style.left.%]="day.left">
+      <strong>{{ day.date | date: 'EEE d MMM' }}</strong>
+      <span>{{ day.received.count }} received</span>
+      <span>{{ day.handled.count }} handled</span>
+    </div>
+  }
+</div>
+
+<details>
+  <summary>Show as a table</summary>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Day</th>
+        <th scope="col">Received</th>
+        <th scope="col">Handled</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (day of rows(); track day.date) {
+        <tr>
+          <th scope="row">{{ day.date | date: 'd MMM y' }}</th>
+          <td>{{ day.received }}</td>
+          <td>{{ day.handled }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</details>

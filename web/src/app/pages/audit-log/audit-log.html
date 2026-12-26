@@ -1,0 +1,60 @@
+<div class="page-head">
+  <div>
+    <h1>Audit log</h1>
+    <p class="muted">
+      Every action, newest first. Entries cannot be changed. Times are in Tunis time.
+    </p>
+  </div>
+</div>
+
+@if (resource.error(); as error) {
+  <app-load-error [error]="error" (retry)="resource.reload()" />
+} @else if (data(); as log) {
+  @if (rows()?.length) {
+    <div class="card table-wrap" [class.refreshing]="resource.isLoading()">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">When</th>
+            <th scope="col">Who</th>
+            <th scope="col">What</th>
+            <th scope="col">Before → after</th>
+            <th scope="col">Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.entry.id) {
+            <tr>
+              <td class="nowrap">{{ row.entry.createdAt | date: 'd MMM y, HH:mm' }}</td>
+              <td>
+                {{ row.entry.actor.email }}
+                <div class="muted">{{ roleLabels[row.entry.actor.role] }}</div>
+              </td>
+              <td>{{ actionLabels[row.entry.action] }}</td>
+              <td>
+                @for (change of row.changes; track change) {
+                  <div>{{ change }}</div>
+                }
+                <details>
+                  <summary>Full record</summary>
+                  <pre>{{ { before: row.entry.before, after: row.entry.after } | json }}</pre>
+                </details>
+              </td>
+              <td>{{ row.entry.reason ?? '–' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pager
+      [page]="log.page"
+      [limit]="log.limit"
+      [total]="log.total"
+      (pageChange)="goToPage($event)"
+    />
+  } @else {
+    <div class="card empty"><p class="muted">No action on this page.</p></div>
+  }
+} @else {
+  <p class="muted" role="status">Loading the log…</p>
+}
