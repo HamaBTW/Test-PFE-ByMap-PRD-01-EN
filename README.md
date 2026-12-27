@@ -3,6 +3,8 @@
 A small web console for handling reports on posts and keeping a complete record of every action.
 Built for the ByMap PFE 2027 selection test (PRD-01) with Node.js / Express, MongoDB and Angular.
 
+**Live demo:** <https://test-pfe-bymap-prd-01-en.tache-lik.tn>. The passwords are sent to ByMap by email, not published here.
+
 | Document | Content |
 |---|---|
 | [CONTEXT.md](CONTEXT.md) | The brief: what ByMap asks for |

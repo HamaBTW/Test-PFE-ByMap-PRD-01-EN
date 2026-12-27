@@ -2,6 +2,8 @@
 
 How the console goes online on a server (VPS) with [Dokploy](https://dokploy.com). Nothing is built on the server.
 
+This project is online at <https://test-pfe-bymap-prd-01-en.tache-lik.tn>.
+
 ```text
 git push to main
   -> GitHub Actions: lint, tests, build
@@ -63,8 +65,12 @@ Only `web` is reachable from the internet. No port is opened on the server.
 4. In the **Domains** settings, add your domain: service `web`, container port `80`, HTTPS on with Let's Encrypt.
 5. Click **Deploy**, once, to check that everything works by hand.
 
-Two optional variables: `MONGO_URI` for [another MongoDB](README.md#use-your-own-mongodb) (online), and `TRUST_PROXY=3` if
-Cloudflare's proxy is in front of the server. The default, 2, counts Traefik and Nginx, so the sign-in limit applies to each visitor.
+One optional variable: `MONGO_URI`, for [another MongoDB](README.md#use-your-own-mongodb) (online).
+
+**With Cloudflare for DNS,** set the record to **DNS only** (grey cloud). Visitors then reach Traefik directly and the sign-in limit
+counts each of them. With the orange cloud, Traefik sees Cloudflare's addresses instead, so visitors can share one limit. To use it anyway:
+make Traefik trust [Cloudflare's addresses](https://www.cloudflare.com/ips/) (`forwardedHeaders.trustedIPs`), set `TRUST_PROXY=3`, and choose the
+**Full (strict)** encryption mode in Cloudflare. That variant has not been tested here.
 
 ## 3. Connect the webhook
 

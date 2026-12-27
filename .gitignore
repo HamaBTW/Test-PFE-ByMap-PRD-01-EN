@@ -13,3 +13,6 @@ coverage/
 
 # ByMap's document, not ours to publish: CONTEXT.md holds the requirements.
 Test-PFE-ByMap-PRD-01-EN.pdf
+
+# Demo video project and its recordings: kept on this computer only.
+/video/

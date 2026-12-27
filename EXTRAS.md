@@ -1,5 +1,10 @@
 # Extra work
 
+| | |
+|---|---|
+| Live demo | <https://test-pfe-bymap-prd-01-en.tache-lik.tn> |
+| Repository | <https://github.com/HamaBTW/Test-PFE-ByMap-PRD-01-EN> |
+
 What this project contains beyond the required core of the brief (C1 to C6 in [CONTEXT.md](CONTEXT.md)).
 The core was finished first. How AI was used for all of it is declared in the [README](README.md#use-of-ai).
 
@@ -28,6 +33,7 @@ The brief asks for one or two of three. E2 (control group) was left out on purpo
 
 ### Hosting
 
+- **Online:** <https://test-pfe-bymap-prd-01-en.tache-lik.tn>, on my own server.
 - **Continuous deployment:** on each push to `main`, GitHub Actions runs the checks, builds and publishes the Docker images,
   then calls a Dokploy webhook. The steps are in [HOSTING.md](HOSTING.md).
 - **Nothing broken goes online:** if a check fails, no image is published. If Dokploy refuses the webhook, the workflow fails visibly.

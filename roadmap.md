@@ -190,8 +190,9 @@ subject. E2 is left out because it depends on E1 and the brief asks for one or t
 - [x] Build and publish the images in GitHub Actions, then call the Dokploy webhook
 - [x] Test behind a local Traefik, with a local registry and a stand-in webhook
 - [x] Write [HOSTING.md](HOSTING.md)
-- [ ] Make the images public, add the `DOKPLOY_WEBHOOK_URL` secret
-- [ ] Deploy on the VPS and add the address to the README
+- [x] Make the images public
+- [x] Deploy on the VPS and add the address to the README
+- [x] Add the `DOKPLOY_WEBHOOK_URL` secret and see a push go online by itself
 
 **Done when:** the new tests pass and the core still works.
 
