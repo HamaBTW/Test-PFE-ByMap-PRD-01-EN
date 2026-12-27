@@ -1,4 +1,4 @@
-name: CI
+name: CI and deployment
 
 on:
   push:
@@ -29,3 +29,51 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  images:
+    name: Publish image (${{ matrix.project }})
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        project: [api, web]
+    env:
+      IMAGE: ghcr.io/hamabtw/bymap-${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sign in to GitHub's image registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Build
+        run: >
+          docker build ${{ matrix.project }}
+          --label "org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}"
+          --tag "$IMAGE:latest" --tag "$IMAGE:${{ github.sha }}"
+      - name: Publish
+        run: docker push --all-tags "$IMAGE"
+
+  deploy:
+    name: Tell Dokploy to deploy
+    needs: images
+    runs-on: ubuntu-latest
+    # One at a time, so an older version never replaces a newer one.
+    concurrency: deploy
+    env:
+      WEBHOOK_URL: ${{ secrets.DOKPLOY_WEBHOOK_URL }}
+    steps:
+      - name: Call the webhook
+        run: |
+          if [ -z "$WEBHOOK_URL" ]; then
+            echo "::notice::DOKPLOY_WEBHOOK_URL is not set: images published, nothing deployed."
+            exit 0
+          fi
+          # Forwards this push as GitHub itself would. Dokploy checks the branch in it.
+          status=$(curl --silent --show-error --max-time 30 --output answer.json --write-out '%{http_code}' \
+            --header 'Content-Type: application/json' --header 'X-GitHub-Event: push' \
+            --data-binary "@$GITHUB_EVENT_PATH" "$WEBHOOK_URL")
+          cat answer.json
+          # Dokploy answers 301 when it refuses, which curl alone would accept.
+          [ "$status" = 200 ] || { echo "::error::Dokploy answered $status"; exit 1; }

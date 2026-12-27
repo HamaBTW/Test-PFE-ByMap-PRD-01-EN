@@ -9,6 +9,7 @@ Built for the ByMap PFE 2027 selection test (PRD-01) with Node.js / Express, Mon
 | [rules.md](rules.md) | What to do, what not to do |
 | [roadmap.md](roadmap.md) | Batches, tasks and steps, with progress |
 | [EXTRAS.md](EXTRAS.md) | Work done beyond the required core |
+| [HOSTING.md](HOSTING.md) | How to put the console online with Dokploy |
 | [CLAUDE.md](CLAUDE.md) | Instructions for the AI assistant |
 
 ## Features
@@ -91,6 +92,12 @@ docker compose up --build --scale mongo=0   # does not start the bundled MongoDB
   replication:
     replSetName: rs0
   ```
+
+### Host it online
+
+Each push to `main` goes online by itself: GitHub Actions runs the checks, builds the two Docker images, publishes them on
+`ghcr.io` and calls a Dokploy webhook. The server only downloads and starts them, with `docker-compose.prod.yml`.
+[HOSTING.md](HOSTING.md) is the step-by-step guide: images, Dokploy, domain with HTTPS, webhook and common problems.
 
 ### Load the demo data
 
@@ -204,9 +211,10 @@ Beyond the required core. [EXTRAS.md](EXTRAS.md) has the full list.
 | Area | What was added |
 |---|---|
 | Extension E1 | Simulated campaign: audience by city or zone, quiet hours, cap of 2 per user per 24 h, send plan |
-| Extension E3 | GitHub Actions workflow: lint, tests and build (first run once the repository is on GitHub) |
+| Extension E3 | GitHub Actions workflow: lint, tests and build |
 | Setup | One Docker Compose command starts everything |
 | Database | Your own MongoDB, local or online, from `.env`; demo data as a `mongosh` script |
+| Hosting | Continuous deployment to a VPS with Dokploy: images built by GitHub Actions, then a webhook. Nothing goes online if a test fails |
 | Reliability | A decision and its log entry are saved together or not at all; two moderators deciding at once are handled |
 | Security | Limited sign-in attempts, role checked on every request, unknown filters refused, content security policy |
 | Interface | Full keyboard use, filters kept in the URL, phone-size layout |
@@ -223,6 +231,7 @@ Beyond the required core. [EXTRAS.md](EXTRAS.md) has the full list.
 | Session token in `sessionStorage` | Survives a refresh and disappears with the tab. A script injected in the page could read it, so Nginx sends a content security policy that allows only the site's own scripts |
 | Campaign rules as pure functions (`send-plan.ts`) | Quiet hours and the cap are tested without a database |
 | No interface or chart library | The console has five pages and one simple chart, drawn in SVG with a table as an alternative |
+| Images built by GitHub Actions, not on the server | A small VPS is enough, and what goes online has passed the tests |
 | Vitest with Supertest, on a temporary MongoDB replica set | Tests exercise real queries and transactions |
 | Startup check that MongoDB is a replica set | A standalone server would accept sign-in and fail only at the first decision |
 | `staff` separate from `users` | Console accounts and app users have different fields and rules |
@@ -258,7 +267,7 @@ The brief leaves these points open. Each one is a working choice, open to revisi
 - Campaigns are simulated. Two campaigns created at the very same moment could exceed the cap for a user.
 - The queue does not refresh by itself when a colleague handles a report; the conflict is shown when deciding.
 - An external database was tested with replica sets in Docker, with and without a password, but not with Atlas itself.
-- The Compose setup is for a local demo: no HTTPS, and the bundled MongoDB has no password (it is reachable only from your computer).
+- Compose alone has no HTTPS: a proxy such as Dokploy's adds it. There are no automatic backups, and the bundled MongoDB has no password (it is reachable only from the machine that runs it).
 
 ## Use of AI
 

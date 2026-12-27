@@ -1,0 +1,63 @@
+# For the server (see HOSTING.md). Nothing is built here: GitHub Actions publishes the images.
+# No port is opened: the server's proxy, such as Dokploy's Traefik, reaches "web" directly.
+
+services:
+  mongo:
+    image: mongo:8.0
+    restart: unless-stopped
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    volumes: ["mongo-data:/data/db"]
+    healthcheck:
+      # Creates the replica set on the first start, then waits until it accepts writes.
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - |
+          try { rs.status() } catch { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] }) }
+          quit(db.hello().isWritablePrimary ? 0 : 1)
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  seed:
+    image: ghcr.io/hamabtw/bymap-api:latest
+    pull_policy: always
+    command: ["node", "dist/seed/run.js"]
+    environment:
+      MONGO_URI: ${MONGO_URI:-mongodb://mongo:27017/bymap?replicaSet=rs0}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:?Set it in the Environment tab}
+      SEED_MODERATOR_PASSWORD: ${SEED_MODERATOR_PASSWORD:?Set it in the Environment tab}
+    depends_on:
+      mongo: { condition: service_healthy }
+
+  api:
+    image: ghcr.io/hamabtw/bymap-api:latest
+    pull_policy: always
+    restart: unless-stopped
+    environment:
+      MONGO_URI: ${MONGO_URI:-mongodb://mongo:27017/bymap?replicaSet=rs0}
+      JWT_SECRET: ${JWT_SECRET:?Set it in the Environment tab}
+      # Two proxies in front: the server's own and Nginx. The sign-in limit then counts each visitor.
+      TRUST_PROXY: ${TRUST_PROXY:-2}
+    networks:
+      default:
+        # The name Nginx uses. On a shared server, "api" could be another app's service.
+        aliases: [bymap-api]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      retries: 12
+    depends_on:
+      seed: { condition: service_completed_successfully }
+
+  web:
+    image: ghcr.io/hamabtw/bymap-web:latest
+    pull_policy: always
+    restart: unless-stopped
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  mongo-data:

@@ -10,7 +10,7 @@ The brief asks for one or two of three. E2 (control group) was left out on purpo
 | Extension | What was done | Where |
 |---|---|---|
 | E1. Simulated campaign | Target a city or zone, compute the audience, respect quiet hours and the cap of 2 per 24 h, show the send plan. Nothing is sent | [send-plan.ts](api/src/services/send-plan.ts), Campaigns page |
-| E3. Continuous integration | Lint, tests and build of both projects on each push. It has not run yet: that needs the repository on GitHub | [ci.yml](.github/workflows/ci.yml) |
+| E3. Continuous integration | Lint, tests and build of both projects on each push. The first run on GitHub passed | [ci.yml](.github/workflows/ci.yml) |
 
 ## Points the brief calls a plus
 
@@ -25,6 +25,16 @@ The brief asks for one or two of three. E2 (control group) was left out on purpo
   give a message that says what to do.
 - **Seed file:** [database/seed.mongodb.js](database/seed.mongodb.js) loads the demo data without the app. Dates are
   relative to the day of loading, and it contains no password.
+
+### Hosting
+
+- **Continuous deployment:** on each push to `main`, GitHub Actions runs the checks, builds and publishes the Docker images,
+  then calls a Dokploy webhook. The steps are in [HOSTING.md](HOSTING.md).
+- **Nothing broken goes online:** if a check fails, no image is published. If Dokploy refuses the webhook, the workflow fails visibly.
+- **Light on the server:** it builds nothing and opens no port for the app.
+- **Sign-in limit behind two proxies:** `TRUST_PROXY` makes it count each visitor, not the proxy, and a faked address is ignored.
+- **Shares a server safely:** the API has its own network name, so another app's `api` service is never called by mistake.
+- **Recovers alone:** containers restart after a reboot, and Nginx finds the API again if its address changes.
 
 ### Reliability and security
 

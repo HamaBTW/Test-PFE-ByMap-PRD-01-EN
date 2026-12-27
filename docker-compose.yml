@@ -41,6 +41,10 @@ services:
       MONGO_URI: ${MONGO_URI:-mongodb://mongo:27017/bymap?replicaSet=rs0}
       JWT_SECRET: ${JWT_SECRET:?Set it in .env (see .env.example)}
       TRUST_PROXY: 1
+    networks:
+      default:
+        # The name Nginx uses. On a shared server, "api" could be another app's service.
+        aliases: [bymap-api]
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
       interval: 5s

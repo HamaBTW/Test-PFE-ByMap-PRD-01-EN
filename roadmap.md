@@ -17,7 +17,7 @@ Work is split into **batches**, then **tasks**, then **steps**. Finish a batch, 
 | 5 | Statistics API | C4 | Done |
 | 6 | Angular interface | C4 | Done |
 | 7 | Core check | C1 to C6 | Done |
-| 8 | Extensions | E1, E3 | Done, except the first CI run |
+| 8 | Extensions | E1, E3 | Done |
 | 9 | Delivery | D1 to D3 | To do |
 
 **If time runs short:** cut batch 8 first (E1 before E3), then the video. Never cut batch 7 or 9.
@@ -166,7 +166,7 @@ subject. E2 is left out because it depends on E1 and the brief asks for one or t
 
 **8.1 Continuous integration (E3)**
 - [x] Run lint, tests and build for `api/` and `web/` on each push and pull request
-- [ ] Check a passing run on GitHub (possible only once the repository is pushed)
+- [x] Check a passing run on GitHub
 
 **8.2 Simulated campaign (E1)**
 - [x] Create a campaign for a city or zone, and record it in the audit log
@@ -185,6 +185,14 @@ subject. E2 is left out because it depends on E1 and the brief asks for one or t
 - [x] List the work beyond the core in [EXTRAS.md](EXTRAS.md)
 - [ ] Try it with a real Atlas cluster
 
+**8.4 Hosting on Dokploy** (added on request, not in the brief)
+- [x] Prepare the Compose file and Nginx for a second proxy and a shared server
+- [x] Build and publish the images in GitHub Actions, then call the Dokploy webhook
+- [x] Test behind a local Traefik, with a local registry and a stand-in webhook
+- [x] Write [HOSTING.md](HOSTING.md)
+- [ ] Make the images public, add the `DOKPLOY_WEBHOOK_URL` secret
+- [ ] Deploy on the VPS and add the address to the README
+
 **Done when:** the new tests pass and the core still works.
 
 ## Batch 9: Delivery (D1 to D3)
@@ -195,7 +203,7 @@ subject. E2 is left out because it depends on E1 and the brief asks for one or t
 - [ ] Optional: record a demo of 3 minutes at most and link it in the README
 
 **9.2 Publish**
-- [ ] Push to a public GitHub repository and open it while signed out
+- [x] Push to a public GitHub repository and open it while signed out
 - [ ] Run a fresh clone of the public repository
 
 **9.3 Submit** (done by the candidate)
