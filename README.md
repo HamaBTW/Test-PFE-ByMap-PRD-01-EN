@@ -197,6 +197,21 @@ Every `...Id` field refers to the `_id` of another collection. Dates are stored 
 | `campaigns` (E1) | `title`, `message`, `target` (`type`, `id`, `name`), `scheduledAt`, `createdBy`, `createdAt` |
 | `plannedNotifications` (E1) | `campaignId`, `userId`, `status` (`on_time`, `delayed`, `skipped`), `sendAt` |
 
+## Extra work
+
+Beyond the required core. [EXTRAS.md](EXTRAS.md) has the full list.
+
+| Area | What was added |
+|---|---|
+| Extension E1 | Simulated campaign: audience by city or zone, quiet hours, cap of 2 per user per 24 h, send plan |
+| Extension E3 | GitHub Actions workflow: lint, tests and build (first run once the repository is on GitHub) |
+| Setup | One Docker Compose command starts everything |
+| Database | Your own MongoDB, local or online, from `.env`; demo data as a `mongosh` script |
+| Reliability | A decision and its log entry are saved together or not at all; two moderators deciding at once are handled |
+| Security | Limited sign-in attempts, role checked on every request, unknown filters refused, content security policy |
+| Interface | Full keyboard use, filters kept in the URL, phone-size layout |
+| Tests | 81 automated tests where the brief asks for 5; 14 bugs planted on purpose were all caught |
+
 ## Technical choices
 
 | Choice | Why |
@@ -247,9 +262,17 @@ The brief leaves these points open. Each one is a working choice, open to revisi
 
 ## Use of AI
 
-Claude (Anthropic), through Claude Code, was used for most of this project: converting the brief to Markdown, the
-design, the code of the API and interface, the tests, the Docker and CI files, and this documentation.
-The result was checked by running the automated tests, lint and builds, and by using the console in a browser with both roles.
+I used Claude (Anthropic), through Claude Code, as a coding assistant and directed its work:
+
+- **Framework first.** Before any code, I had the brief turned into a written context ([CONTEXT.md](CONTEXT.md)), rules on what
+  to do and not to do ([rules.md](rules.md)), and a roadmap in batches, tasks and steps ([roadmap.md](roadmap.md)).
+  Claude had to follow them throughout, including the layered architecture: thin routes, business rules in services.
+- **My requests along the way.** I asked for a full test campaign once the console was built, which led to several fixes, then
+  for the external database, the seed file and the presentation of the extra work.
+- **What Claude wrote.** Working from these instructions, Claude proposed the detailed design and wrote most of the code, tests,
+  configuration and documentation.
+- **How it was checked.** Automated tests, lint and builds, plus use of the console in a browser with both roles. Claude ran
+  these checks at my request.
 
 ## Sources and licences
 
