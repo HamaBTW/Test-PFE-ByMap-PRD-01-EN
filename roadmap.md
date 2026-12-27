@@ -199,9 +199,9 @@ subject. E2 is left out because it depends on E1 and the brief asks for one or t
 ## Batch 9: Delivery (D1 to D3)
 
 **9.1 Final checks**
-- [ ] Search the files and the whole Git history for secrets and real personal data
+- [x] Search the files and the whole Git history for secrets and real personal data
 - [ ] Reread the README against the finished app
-- [ ] Optional: record a demo of 3 minutes at most and link it in the README
+- [x] Optional: record a demo of 3 minutes at most and link it in the README
 
 **9.2 Publish**
 - [x] Push to a public GitHub repository and open it while signed out
