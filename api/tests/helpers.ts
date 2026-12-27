@@ -34,7 +34,7 @@ export function useDatabase() {
 }
 
 /** A new app each time, so login attempts counted in one test do not affect another. */
-export const testApp = () => request(createApp(loadConfig({ MONGO_URI: 'unused', JWT_SECRET })));
+export const testApp = () => request(createApp(loadConfig({ JWT_SECRET })));
 
 export const emailOf = (role: Role) => `${role}@bymap.example`;
 

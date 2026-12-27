@@ -1,3 +1,6 @@
+# Lets containers reach a MongoDB installed on this computer (built into Docker Desktop, not Linux).
+x-host: &host ["host.docker.internal:host-gateway"]
+
 services:
   mongo:
     image: mongo:8.0
@@ -22,9 +25,10 @@ services:
 
   seed:
     build: ./api
+    extra_hosts: *host
     command: ["node", "dist/seed/run.js"]
     environment:
-      MONGO_URI: mongodb://mongo:27017/bymap?replicaSet=rs0
+      MONGO_URI: ${MONGO_URI:-mongodb://mongo:27017/bymap?replicaSet=rs0}
       SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:?Set it in .env (see .env.example)}
       SEED_MODERATOR_PASSWORD: ${SEED_MODERATOR_PASSWORD:?Set it in .env (see .env.example)}
     depends_on:
@@ -32,8 +36,9 @@ services:
 
   api:
     build: ./api
+    extra_hosts: *host
     environment:
-      MONGO_URI: mongodb://mongo:27017/bymap?replicaSet=rs0
+      MONGO_URI: ${MONGO_URI:-mongodb://mongo:27017/bymap?replicaSet=rs0}
       JWT_SECRET: ${JWT_SECRET:?Set it in .env (see .env.example)}
       TRUST_PROXY: 1
     healthcheck:

@@ -1,7 +1,25 @@
 import { z } from 'zod';
 
+/** The MongoDB started by Docker Compose, seen from this computer. */
+const BUNDLED_MONGO_URI =
+  'mongodb://localhost:27018/bymap?replicaSet=rs0&directConnection=true';
+
+/** Empty means the bundled database. The database name is required: without it MongoDB uses "test". */
+export const mongoUri = z
+  .string()
+  .default('')
+  .transform((uri) => uri.trim() || BUNDLED_MONGO_URI)
+  .pipe(
+    z
+      .string()
+      .regex(
+        /^mongodb(\+srv)?:\/\/[^/]+\/[^/?]+(\?.*)?$/,
+        'must look like mongodb://host:27017/bymap or mongodb+srv://user:password@host/bymap, with a database name',
+      ),
+  );
+
 const configSchema = z.object({
-  MONGO_URI: z.string().min(1),
+  MONGO_URI: mongoUri,
   JWT_SECRET: z.string().min(32, 'must be at least 32 characters'),
   JWT_EXPIRES_IN_SECONDS: z.coerce.number().int().positive().default(8 * 60 * 60),
   PORT: z.coerce.number().int().positive().default(3000),

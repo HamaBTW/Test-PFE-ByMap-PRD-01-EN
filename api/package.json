@@ -12,6 +12,7 @@
     "start": "node dist/server.js",
     "seed": "tsx --env-file=../.env src/seed/run.ts",
     "seed:reset": "tsx --env-file=../.env src/seed/run.ts --reset",
+    "seed:export": "tsx src/seed/export.ts",
     "lint": "eslint . && tsc --noEmit",
     "test": "vitest run"
   },

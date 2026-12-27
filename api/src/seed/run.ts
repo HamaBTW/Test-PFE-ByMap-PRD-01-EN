@@ -1,11 +1,11 @@
 import { z } from 'zod';
-import { parseEnv } from '../config.js';
+import { mongoUri, parseEnv } from '../config.js';
 import { connectDb, disconnectDb } from '../db.js';
 import { seed } from './seed.js';
 
 const password = z.string().min(8, 'choose a password of at least 8 characters');
 const seedEnv = z.object({
-  MONGO_URI: z.string().min(1),
+  MONGO_URI: mongoUri,
   SEED_ADMIN_PASSWORD: password,
   SEED_MODERATOR_PASSWORD: password,
 });
@@ -17,7 +17,7 @@ try {
     passwords: { admin: env.SEED_ADMIN_PASSWORD, moderator: env.SEED_MODERATOR_PASSWORD },
     reset: process.argv.includes('--reset'),
   });
-  console.log(counts ? 'Demo data loaded:' : 'The database already has data: nothing changed.');
+  console.log(counts ? 'Demo data loaded:' : 'The database already has data: it was kept.');
   if (counts) console.table(counts);
 } catch (err) {
   console.error(err instanceof Error ? err.message : err);

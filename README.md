@@ -8,6 +8,7 @@ Built for the ByMap PFE 2027 selection test (PRD-01) with Node.js / Express, Mon
 | [CONTEXT.md](CONTEXT.md) | The brief: what ByMap asks for |
 | [rules.md](rules.md) | What to do, what not to do |
 | [roadmap.md](roadmap.md) | Batches, tasks and steps, with progress |
+| [EXTRAS.md](EXTRAS.md) | Work done beyond the required core |
 | [CLAUDE.md](CLAUDE.md) | Instructions for the AI assistant |
 
 ## Features
@@ -18,6 +19,7 @@ Built for the ByMap PFE 2027 selection test (PRD-01) with Node.js / Express, Mon
 - Statistics: reports received and handled per day and per city, average handling time
 - Extension E1: simulated notification campaign with quiet hours and a cap per user
 - Extension E3: GitHub Actions workflow (lint, tests, build)
+- Works with the bundled MongoDB or your own, local or online, chosen in `.env`
 
 ## Install and run
 
@@ -46,8 +48,8 @@ docker compose up --build
 
 ### Run the API and interface without Docker
 
-Requirement: Node.js 24.15 or later. MongoDB still runs in Docker, because it must be a replica set.
-Create `.env` as above, then:
+Requirement: Node.js 24.15 or later. MongoDB still runs in Docker here; to use another one, see the next section
+and skip the first command. Create `.env` as above, then:
 
 ```bash
 docker compose up -d --wait mongo
@@ -63,6 +65,54 @@ npm install
 npm start           # http://localhost:4200
 ```
 
+### Use your own MongoDB
+
+Put its address in `MONGO_URI` in `.env`, then start the app as usual. Leave it empty to use the bundled database.
+
+| Database | `MONGO_URI` |
+|---|---|
+| Bundled (default) | empty |
+| Online, such as MongoDB Atlas | `mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/bymap` |
+| On this computer, app in Docker | `mongodb://host.docker.internal:27017/bymap?directConnection=true` |
+| On this computer, app outside Docker | `mongodb://localhost:27017/bymap?directConnection=true` |
+
+```bash
+docker compose up --build --scale mongo=0   # does not start the bundled MongoDB
+```
+
+- **Name a database used by nothing else** (`bymap` above). The app refuses an address without a name.
+- **Encode special characters in the password**, for example `%40` for `@` and `%24` for `$`.
+- **With Atlas**, allow your IP address under Network Access. Atlas is already a replica set.
+- **A MongoDB installed on your computer is usually standalone**, and the app stops with a message saying so, because
+  decisions need transactions. To make it a replica set, add these lines to `mongod.cfg` (Windows) or
+  `mongod.conf`, restart MongoDB, then run `rs.initiate()` once in `mongosh`:
+
+  ```yaml
+  replication:
+    replSetName: rs0
+  ```
+
+### Load the demo data
+
+An empty database is filled automatically when Docker Compose starts, or with `npm run seed` in `api/`.
+A database that holds other data is refused, never mixed.
+
+The same data is also in a file, [database/seed.mongodb.js](database/seed.mongodb.js). MongoDB does not run SQL:
+this script is its equivalent of a `.sql` seed file. Load it into an empty database with `mongosh`, before starting the app:
+
+```bash
+mongosh "YOUR_MONGO_URI" database/seed.mongodb.js
+
+# without mongosh installed (for a local database, use the host.docker.internal address)
+docker run --rm -v "${PWD}/database:/database:ro" mongo:8.0 mongosh "YOUR_MONGO_URI" /database/seed.mongodb.js
+```
+
+The file contains no password. The two demo accounts receive the ones from `.env` when the app starts with Docker
+Compose, or with `npm run seed`. Until then nobody can sign in. `npm run seed:export` writes the file again after a
+change to the demo data.
+
+`npm run seed:reset` **deletes everything** in the app's collections of the database in `MONGO_URI`, including an online one.
+
 ## Demo accounts
 
 | Role | Email | Password |
@@ -75,7 +125,7 @@ The brief forbids passwords in the repository, so you choose them in `.env` befo
 ## Tests
 
 ```bash
-cd api && npm install && npm test   # 62 tests: API, permissions, audit log, campaign rules
+cd api && npm install && npm test   # 72 tests: API, permissions, audit log, campaign rules, seed
 cd web && npm install && npm test   # 9 tests: decision form, report panel, chart, formatting
 ```
 
@@ -100,8 +150,9 @@ api/src/
   services/     Business rules (decision.service.ts is the central one)
   models/       Mongoose schemas and indexes
   middleware/   Token check, role check, errors
-  seed/         Demo data
+  seed/         Demo data, and its export to database/
 api/tests/      Supertest tests on a real MongoDB
+database/       Demo data as a mongosh script
 web/src/app/
   core/         Session, route guards, API types
   shared/       Pager, error message
@@ -152,12 +203,13 @@ Every `...Id` field refers to the `_id` of another collection. Dates are stored 
 |---|---|
 | TypeScript in the API as well as Angular | One language and typed models across the project |
 | Mongoose | Schemas and validation stay in one place |
-| Decision and audit entry in one MongoDB transaction | An action cannot be saved without its log entry, or the reverse. It needs a replica set, so Compose runs a single-node one |
+| Decision and audit entry in one MongoDB transaction | An action cannot be saved without its log entry, or the reverse. It needs a replica set, so Compose runs a single-node one, and an external database must be one too |
 | Role read from the database on each request | A role change applies at once, even to a session already open. It costs one small query |
 | Session token in `sessionStorage` | Survives a refresh and disappears with the tab. A script injected in the page could read it, so Nginx sends a content security policy that allows only the site's own scripts |
 | Campaign rules as pure functions (`send-plan.ts`) | Quiet hours and the cap are tested without a database |
 | No interface or chart library | The console has five pages and one simple chart, drawn in SVG with a table as an alternative |
 | Vitest with Supertest, on a temporary MongoDB replica set | Tests exercise real queries and transactions |
+| Startup check that MongoDB is a replica set | A standalone server would accept sign-in and fail only at the first decision |
 | `staff` separate from `users` | Console accounts and app users have different fields and rules |
 | `cityId` copied onto posts and reports | Filtering and statistics by city need no joins |
 
@@ -190,7 +242,8 @@ The brief leaves these points open. Each one is a working choice, open to revisi
 - Suspending an author has no effect on their other posts and open reports.
 - Campaigns are simulated. Two campaigns created at the very same moment could exceed the cap for a user.
 - The queue does not refresh by itself when a colleague handles a report; the conflict is shown when deciding.
-- The Compose setup is for a local demo: no HTTPS, and MongoDB has no password (it is reachable only from your computer).
+- An external database was tested with replica sets in Docker, with and without a password, but not with Atlas itself.
+- The Compose setup is for a local demo: no HTTPS, and the bundled MongoDB has no password (it is reachable only from your computer).
 
 ## Use of AI
 

@@ -50,5 +50,7 @@ In `api/` or `web/`:
 | Build | `npm run build` | `npm run build` |
 | Develop | `npm run dev` (port 3000) | `npm start` (port 4200) |
 | Load or reset demo data | `npm run seed`, `npm run seed:reset` | - |
+| Rewrite `database/seed.mongodb.js` | `npm run seed:export` | - |
 
 The API tests and `npm run dev` need MongoDB as a replica set, because decisions use transactions.
+`MONGO_URI` in `.env` may point to a real external database: check it before `seed:reset`, which deletes its data.

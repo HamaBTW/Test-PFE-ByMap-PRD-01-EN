@@ -21,7 +21,10 @@ export interface SeedOptions {
   now?: Date;
 }
 
-/** Loads the demo data in one transaction. Returns null if there was already data. */
+/**
+ * Loads the demo data in one transaction. If it is already there, returns null and only gives a
+ * password to demo accounts that have none: database/seed.mongodb.js cannot contain one.
+ */
 export async function seed({ passwords, reset = false, now = new Date() }: SeedOptions) {
   const account = async (role: Role) => ({
     _id: new mongoose.Types.ObjectId(),
@@ -36,7 +39,20 @@ export async function seed({ passwords, reset = false, now = new Date() }: SeedO
       // The driver is used directly because the audit log model refuses deletions.
       for (const model of allModels) await model.collection.deleteMany({}, { session });
     } else if (await StaffModel.exists({}).session(session)) {
+      for (const { email, passwordHash } of Object.values(staff)) {
+        await StaffModel.updateOne({ email, passwordHash: '' }, { passwordHash }, { session });
+      }
       return null;
+    } else {
+      // An external database may belong to another project: never mix demo data with it.
+      for (const model of allModels) {
+        if (await model.exists({}).session(session)) {
+          throw new Error(
+            `The collection "${model.collection.name}" has data but there is no staff account. ` +
+              'Use an empty database.',
+          );
+        }
+      }
     }
 
     const data = buildDemoData(now, staff);

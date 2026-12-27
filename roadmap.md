@@ -4,8 +4,8 @@ Work is split into **batches**, then **tasks**, then **steps**. Finish a batch, 
 "Done when" check, before starting the next. IDs such as `C2` refer to [CONTEXT.md](CONTEXT.md).
 
 - **Total effort from the brief:** 1.5 to 2 days
-- **Email received on:** _to fill in_
-- **Deadline (received + 7 calendar days):** _to fill in_
+- **Email received on:** Wednesday 23 December 2026, 10:38
+- **Deadline (received + 7 calendar days):** Wednesday 30 December 2026, 10:38
 
 | Batch | Goal | Covers | Status |
 |---|---|---|---|
@@ -28,7 +28,7 @@ Work is split into **batches**, then **tasks**, then **steps**. Finish a batch, 
 - [x] Draft the README, rules, roadmap and CLAUDE.md
 - [ ] Review the [assumptions](README.md#assumptions) and technical choices; change any you would not defend
 - [ ] Confirm the extensions (proposed: E1 and E3)
-- [ ] Fill in the deadline above
+- [x] Fill in the deadline above
 
 ## Batch 1: Project setup
 
@@ -177,6 +177,13 @@ subject. E2 is left out because it depends on E1 and the brief asks for one or t
 - [x] Unit test 21:59, 22:00, midnight, 07:59 and 08:00
 - [x] Unit test the cap: second accepted, third refused, accepted again after 24 hours
 - [x] Add a simple page to create a campaign and view its plan, marked as a simulation
+
+**8.3 External database** (added on request, not in the brief)
+- [x] Choose the bundled or an external MongoDB with `MONGO_URI` in `.env`
+- [x] Refuse a standalone server or an address without a database name, with a clear message
+- [x] Provide the demo data as a script for `mongosh`, without passwords
+- [x] List the work beyond the core in [EXTRAS.md](EXTRAS.md)
+- [ ] Try it with a real Atlas cluster
 
 **Done when:** the new tests pass and the core still works.
 
