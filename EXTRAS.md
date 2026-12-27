@@ -4,6 +4,7 @@
 |---|---|
 | Live demo | <https://test-pfe-bymap-prd-01-en.tache-lik.tn> |
 | Repository | <https://github.com/HamaBTW/Test-PFE-ByMap-PRD-01-EN> |
+| Demo video | <https://youtu.be/cL0Ye9lri-U> |
 
 What this project contains beyond the required core of the brief (C1 to C6 in [CONTEXT.md](CONTEXT.md)).
 The core was finished first. How AI was used for all of it is declared in the [README](README.md#use-of-ai).
@@ -42,6 +43,13 @@ The brief asks for one or two of three. E2 (control group) was left out on purpo
 - **Shares a server safely:** the API has its own network name, so another app's `api` service is never called by mistake.
 - **Recovers alone:** containers restart after a reboot, and Nginx finds the API again if its address changes.
 
+### Demo video
+
+- **A motion-graphics demo of under 3 minutes:** real screens of the console with demo data, then the tests, the deployment and
+  the public site. The brief makes a video optional; the animation, voice-over and sound are extra.
+- **Made using AI,** under my direction: Claude for the animation code, ElevenLabs for the voice and sound effects. See
+  [Use of AI](README.md#use-of-ai).
+
 ### Reliability and security
 
 - **All or nothing:** a decision, the closing of the reports and the log entry are saved in one transaction.
@@ -69,7 +77,6 @@ The brief asks for one or two of three. E2 (control group) was left out on purpo
 ## Not done
 
 - E2, the control group.
-- A demo video.
 - A test with a real MongoDB Atlas cluster.
 
 The other limits are in the [README](README.md#known-limits).
